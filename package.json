@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "sync:themes": "node scripts/sync-themes.mjs"
+    "sync:themes": "node scripts/sync-themes.mjs",
+    "build:demo": "node scripts/build-t3code-demo.mjs",
+    "fetch:demo": "node scripts/fetch-t3code-demo.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",

@@ -1,4 +1,5 @@
 node_modules
 dist
+public/t3-demo
 .DS_Store
 *.local
