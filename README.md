@@ -6,18 +6,24 @@ Interactive static web app for browsing, previewing, inspecting, and exporting a
 
 ## Features
 
-- **All 4 Flavors Comparison**: 2×2 side-by-side grid for Latte, Frappé, Macchiato, and Mocha, plus dedicated single-flavor detail views.
-- **14 Catppuccin Accents**: Live accent pill bar updating all visible previews immediately.
-- **Dark / Light (`variants.light`) Toggle**: Preview the bundled Latte light variant included inside Frappé, Macchiato, and Mocha themes.
-- **Authentic Isolated T3 Code Preview**: Renders sidebar, toolbar, message bubble, search & active search highlights, code block, semantic chips, focus-ring composer, and terminal strip — with each theme's scoped `css` hover/active rules isolated per preview container.
-- **Token Inspector**: Searchable, grouped color role swatches (plus `--catppuccin-interaction` CSS tokens) with click-to-copy hex values.
+- **Real T3 Code Live Preview**: Embeds an in-browser static build of the MIT-licensed [`pingdotgg/t3code`](https://github.com/pingdotgg/t3code) web app backed by a mock environment. Switching flavors, accents, or Dark/Light variants updates the running app live via `localStorage` and T3 Code's native theme/CSS engine.
+- **4 Flavors × 14 Accents**: Switch between Latte, Frappé, Macchiato, and Mocha plus all 14 Catppuccin accents.
+- **Dark / Light (`variants.light`) Toggle**: Preview the bundled Latte light variant inside Frappé, Macchiato, and Mocha themes.
+- **Token Inspector**: Searchable, grouped color role swatches (plus `--catppuccin-interaction` / `--catppuccin-sidebar-interaction` CSS tokens) with click-to-copy hex values.
 - **Export & Install**: Copy full theme JSON, download `catppuccin-<flavor>-<accent>.json`, copy `t3 theme set` CLI command, open the raw GitHub JSON file, or copy a shareable URL (`?flavor=mocha&accent=lavender`).
 
 ## Development
 
 ```sh
 pnpm install
+pnpm fetch:demo   # downloads prebuilt public/t3-demo from the demo-assets release
 pnpm dev
+```
+
+To rebuild the T3 Code demo bundle from source (pinned in [`t3code-demo/t3code-ref.json`](./t3code-demo/t3code-ref.json)):
+
+```sh
+pnpm build:demo
 ```
 
 Build and typecheck:
@@ -29,16 +35,8 @@ pnpm build
 
 ## Syncing Upstream Themes
 
-The upstream repository is configured in a single file: [`theme-source.config.json`](./theme-source.config.json).
-
-When the Catppuccin port moves from `ncn1issad/t3-code` to `catppuccin/t3-code`, update `owner` in `theme-source.config.json` and re-run:
+The upstream repository is configured in [`theme-source.config.json`](./theme-source.config.json). When the Catppuccin port moves from `ncn1issad/t3-code` to `catppuccin/t3-code`, update `owner` in that file and run:
 
 ```sh
 pnpm sync:themes
-```
-
-For offline local development against a local clone of the port repository, pass `--local` (or set `LOCAL_THEMES_DIR`):
-
-```sh
-node scripts/sync-themes.mjs --local
 ```

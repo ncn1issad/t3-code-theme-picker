@@ -35,6 +35,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Fetch T3 Code demo bundle
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEMO_ASSETS_REPO: ${{ github.repository }}
+        run: pnpm fetch:demo
+
       - name: Build static site
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/

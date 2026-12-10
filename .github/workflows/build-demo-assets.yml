@@ -1,0 +1,44 @@
+name: Build T3 Code Demo Assets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: demo-assets
+  cancel-in-progress: true
+
+jobs:
+  build-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.14.0
+
+      - name: Build static T3 Code demo bundle
+        run: node scripts/build-t3code-demo.mjs
+
+      - name: Package demo bundle
+        run: tar -czf t3-demo.tar.gz -C public t3-demo
+
+      - name: Publish to demo-assets release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create demo-assets \
+            --title "T3 Code Demo Assets" \
+            --notes "Prebuilt MIT-licensed T3 Code web app bundle used by the theme picker live preview." \
+            2>/dev/null || true
+          gh release upload demo-assets t3-demo.tar.gz --clobber
