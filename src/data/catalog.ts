@@ -85,6 +85,10 @@ export const ACCENT_MAP: Record<AccentId, AccentMeta> = Object.fromEntries(
   ACCENTS.map((accent) => [accent.id, accent]),
 ) as Record<AccentId, AccentMeta>;
 
+export function getAllThemes(): ReadonlyArray<T3ThemeFile> {
+  return Object.values(THEMES_MAP);
+}
+
 export function getTheme(flavor: FlavorId, accent: AccentId): T3ThemeFile {
   const key = `${flavor}-${accent}`;
   const theme = THEMES_MAP[key];

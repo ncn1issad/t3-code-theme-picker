@@ -5,17 +5,16 @@ import {
   type AccentId,
   type FlavorId,
   type VariantMode,
-  type ViewMode,
 } from "../types/theme";
 
 export interface PickerState {
-  view: ViewMode;
+  flavor: FlavorId;
   accent: AccentId;
   variant: VariantMode;
 }
 
 const DEFAULT_STATE: PickerState = {
-  view: "all",
+  flavor: "mocha",
   accent: "lavender",
   variant: "dark",
 };
@@ -34,25 +33,22 @@ function parseStateFromSearch(search: string): PickerState {
   const accentParam = params.get("accent");
   const variantParam = params.get("variant");
 
-  const view: ViewMode = isFlavorId(flavorParam) ? flavorParam : "all";
+  const flavor: FlavorId = isFlavorId(flavorParam) ? flavorParam : DEFAULT_STATE.flavor;
   const accent: AccentId = isAccentId(accentParam) ? accentParam : DEFAULT_STATE.accent;
   const variant: VariantMode =
-    view === "latte" ? "light" : variantParam === "light" ? "light" : "dark";
+    flavor === "latte" ? "light" : variantParam === "light" ? "light" : "dark";
 
-  return { view, accent, variant };
+  return { flavor, accent, variant };
 }
 
 function buildSearchFromState(state: PickerState): string {
   const params = new URLSearchParams();
-  if (state.view !== "all") {
-    params.set("flavor", state.view);
-  }
+  params.set("flavor", state.flavor);
   params.set("accent", state.accent);
-  if (state.view !== "all" && state.view !== "latte" && state.variant === "light") {
+  if (state.flavor !== "latte" && state.variant === "light") {
     params.set("variant", "light");
   }
-  const serialized = params.toString();
-  return serialized ? `?${serialized}` : "";
+  return `?${params.toString()}`;
 }
 
 export function usePickerState() {
@@ -80,21 +76,21 @@ export function usePickerState() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
-  const setView = useCallback(
-    (nextView: ViewMode) => {
+  const setFlavor = useCallback(
+    (nextFlavor: FlavorId) => {
       setState((prev) => {
         const nextVariant: VariantMode =
-          nextView === "latte"
+          nextFlavor === "latte"
             ? "light"
-            : prev.view === "latte" && nextView !== "all"
+            : prev.flavor === "latte"
               ? "dark"
               : prev.variant;
         const next: PickerState = {
-          view: nextView,
+          flavor: nextFlavor,
           accent: prev.accent,
-          variant: nextView === "all" ? "dark" : nextVariant,
+          variant: nextVariant,
         };
-        syncUrl(next, prev.view !== nextView);
+        syncUrl(next, prev.flavor !== nextFlavor);
         return next;
       });
     },
@@ -115,7 +111,7 @@ export function usePickerState() {
   const setVariant = useCallback(
     (nextVariant: VariantMode) => {
       setState((prev) => {
-        if (prev.view === "latte") return prev;
+        if (prev.flavor === "latte") return prev;
         const next: PickerState = { ...prev, variant: nextVariant };
         syncUrl(next, false);
         return next;
@@ -124,28 +120,10 @@ export function usePickerState() {
     [syncUrl],
   );
 
-  const openFlavorDetail = useCallback(
-    (flavor: FlavorId, initialVariant?: VariantMode) => {
-      setState((prev) => {
-        const nextVariant: VariantMode =
-          flavor === "latte" ? "light" : (initialVariant ?? "dark");
-        const next: PickerState = {
-          view: flavor,
-          accent: prev.accent,
-          variant: nextVariant,
-        };
-        syncUrl(next, true);
-        return next;
-      });
-    },
-    [syncUrl],
-  );
-
   return {
     ...state,
-    setView,
+    setFlavor,
     setAccent,
     setVariant,
-    openFlavorDetail,
   };
 }

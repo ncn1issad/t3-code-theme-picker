@@ -1,15 +1,13 @@
 import { ACCENTS, getTheme } from "../data/catalog";
-import type { AccentId, FlavorId, ViewMode } from "../types/theme";
+import type { AccentId, FlavorId } from "../types/theme";
 
 interface AccentBarProps {
   accent: AccentId;
-  view: ViewMode;
+  flavor: FlavorId;
   onSelectAccent: (accent: AccentId) => void;
 }
 
-export function AccentBar({ accent, view, onSelectAccent }: AccentBarProps) {
-  const swatchFlavor: FlavorId = view === "all" ? "mocha" : view;
-
+export function AccentBar({ accent, flavor, onSelectAccent }: AccentBarProps) {
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
@@ -17,7 +15,7 @@ export function AccentBar({ accent, view, onSelectAccent }: AccentBarProps) {
           Accent ({ACCENTS.length})
         </span>
         <span className="font-mono text-xs text-[var(--host-muted)]">
-          {getTheme(swatchFlavor, accent).colors.accent}
+          {getTheme(flavor, accent).colors.accent}
         </span>
       </div>
 
@@ -28,7 +26,7 @@ export function AccentBar({ accent, view, onSelectAccent }: AccentBarProps) {
       >
         {ACCENTS.map((item) => {
           const isSelected = item.id === accent;
-          const dotColor = getTheme(swatchFlavor, item.id).colors.accent;
+          const dotColor = getTheme(flavor, item.id).colors.accent;
 
           return (
             <button

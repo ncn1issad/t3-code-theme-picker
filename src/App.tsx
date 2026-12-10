@@ -1,16 +1,30 @@
 import { ExternalLink, Moon, Sun } from "lucide-react";
 import { AccentBar } from "./components/AccentBar";
-import { AllFlavorsGrid } from "./components/AllFlavorsGrid";
-import { FlavorDetailView } from "./components/FlavorDetailView";
+import { ExportPanel } from "./components/ExportPanel";
 import { FlavorTabs } from "./components/FlavorTabs";
-import { UPSTREAM_CONFIG, getUpstreamRepoUrl } from "./data/catalog";
+import { T3LivePreview } from "./components/T3LivePreview";
+import { TokenInspector } from "./components/TokenInspector";
+import { VariantToggle } from "./components/VariantToggle";
+import {
+  ACCENT_MAP,
+  FLAVOR_MAP,
+  UPSTREAM_CONFIG,
+  getTheme,
+  getThemeFilename,
+  getUpstreamRepoUrl,
+} from "./data/catalog";
 import { useHostAppearance } from "./hooks/useHostAppearance";
 import { usePickerState } from "./hooks/usePickerState";
+import type { VariantMode } from "./types/theme";
 
 export function App() {
-  const { view, accent, variant, setView, setAccent, setVariant, openFlavorDetail } =
-    usePickerState();
+  const { flavor, accent, variant, setFlavor, setAccent, setVariant } = usePickerState();
   const { resolvedDark, cycleAppearance } = useHostAppearance();
+
+  const flavorMeta = FLAVOR_MAP[flavor];
+  const accentMeta = ACCENT_MAP[accent];
+  const theme = getTheme(flavor, accent);
+  const effectiveVariant: VariantMode = flavorMeta.hasLightVariant ? variant : "light";
 
   return (
     <div className="min-h-screen bg-[var(--host-bg)] text-[var(--host-fg)] transition-colors">
@@ -56,11 +70,7 @@ export function App() {
               title={`Switch page to ${resolvedDark ? "light" : "dark"} mode`}
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--host-border)] bg-[var(--host-surface)] text-[var(--host-fg)] transition-colors hover:border-[var(--host-strong-border)] cursor-pointer"
             >
-              {resolvedDark ? (
-                <Sun className="h-4 w-4" />
-              ) : (
-                <Moon className="h-4 w-4" />
-              )}
+              {resolvedDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
           </div>
         </div>
@@ -71,29 +81,44 @@ export function App() {
         {/* Controls Card */}
         <section className="space-y-4 rounded-2xl border border-[var(--host-border)] bg-[var(--host-surface)] p-4 sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <FlavorTabs view={view} accent={accent} onSelectView={setView} />
-            <p className="text-xs text-[var(--host-muted)]">
-              {view === "all"
-                ? "Click any flavor card to inspect tokens and export."
-                : "URL stays synced for easy sharing."}
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <FlavorTabs flavor={flavor} accent={accent} onSelectFlavor={setFlavor} />
+              <div className="hidden md:flex items-center gap-2 text-xs text-[var(--host-muted)]">
+                <span className="font-semibold text-[var(--host-fg)]">{theme.name}</span>
+                <span>·</span>
+                <span className="font-mono text-[11px]">{getThemeFilename(flavor, accent)}</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 self-start sm:self-center">
+              {flavorMeta.hasLightVariant ? (
+                <VariantToggle variant={effectiveVariant} onChange={setVariant} />
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--host-border)] bg-[var(--host-code-bg)] px-2.5 py-1 text-xs font-medium text-[var(--host-muted)]">
+                  <Sun className="h-3.5 w-3.5" />
+                  <span>Light flavor only</span>
+                </span>
+              )}
+            </div>
           </div>
 
-          <AccentBar accent={accent} view={view} onSelectAccent={setAccent} />
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--host-muted)] md:hidden">
+            <span className="font-semibold text-[var(--host-fg)]">{theme.name}</span>
+            <span>·</span>
+            <span className="font-mono text-[11px]">{accentMeta.label}</span>
+          </div>
+
+          <AccentBar accent={accent} flavor={flavor} onSelectAccent={setAccent} />
         </section>
 
-        {/* Preview Stage */}
-        {view === "all" ? (
-          <AllFlavorsGrid accent={accent} onOpenFlavor={openFlavorDetail} />
-        ) : (
-          <FlavorDetailView
-            flavor={view}
-            accent={accent}
-            variant={variant}
-            onChangeVariant={setVariant}
-            onBackToAll={() => setView("all")}
-          />
-        )}
+        {/* Live Real T3 Code Preview */}
+        <T3LivePreview theme={theme} variant={effectiveVariant} />
+
+        {/* Export & Install Actions */}
+        <ExportPanel flavor={flavor} accent={accent} theme={theme} />
+
+        {/* Token Inspector */}
+        <TokenInspector theme={theme} variant={effectiveVariant} />
       </main>
 
       {/* Footer */}
@@ -109,7 +134,7 @@ export function App() {
             >
               T3 Code
             </a>
-            . Scoped theme CSS runs isolated per preview.
+            . Live preview runs the MIT-licensed T3 Code web app.
           </span>
           <span className="font-mono text-[11px]">
             Source: {UPSTREAM_CONFIG.owner}/{UPSTREAM_CONFIG.repo}@{UPSTREAM_CONFIG.branch}
@@ -119,4 +144,5 @@ export function App() {
     </div>
   );
 }
+
 export default App;

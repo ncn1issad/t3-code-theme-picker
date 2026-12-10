@@ -19,7 +19,6 @@ export const ACCENT_IDS = [
 ] as const;
 export type AccentId = (typeof ACCENT_IDS)[number];
 
-export type ViewMode = "all" | FlavorId;
 export type VariantMode = "dark" | "light";
 export type ThemeAppearance = "dark" | "light";
 export type HostAppearance = "system" | "light" | "dark";
